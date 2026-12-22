@@ -25,9 +25,11 @@ jobs:
           SM_EMAIL: ${{ secrets.SM_EMAIL }}
           SM_SENHA: ${{ secrets.SM_SENHA }}
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          MT_DOC: ${{ secrets.MT_DOC }}
+          MT_SENHA: ${{ secrets.MT_SENHA }}
           QUIET: '1'
         run: |
           echo "$C" | base64 -d | gunzip > r.mjs
-          case "$T" in loop|vendas|contagens|consumo|tudo) ;; *) T=loop ;; esac
+          case "$T" in loop|vendas|contagens|consumo|tudo|mytapp) ;; *) T=loop ;; esac
           if node r.mjs "$T" > /dev/null 2>&1; then echo ok; else echo erro; rm -f r.mjs; exit 1; fi
           rm -f r.mjs
