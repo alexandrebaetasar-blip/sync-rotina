@@ -1,0 +1,33 @@
+name: sync
+on:
+  schedule:
+    - cron: '0 17-23 * * *'
+    - cron: '0 0-4 * * *'
+  workflow_dispatch:
+    inputs:
+      t:
+        description: 'modo'
+        default: 'loop'
+concurrency: { group: sync, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 20, cache: npm }
+      - run: npm install --no-audit --no-fund > /dev/null 2>&1
+      - name: run
+        env:
+          C: ${{ secrets.ROBO_CODE }}
+          T: ${{ github.event.inputs.t || 'loop' }}
+          SM_EMAIL: ${{ secrets.SM_EMAIL }}
+          SM_SENHA: ${{ secrets.SM_SENHA }}
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          QUIET: '1'
+        run: |
+          echo "$C" | base64 -d | gunzip > r.mjs
+          case "$T" in loop|vendas|contagens|consumo|tudo) ;; *) T=loop ;; esac
+          if node r.mjs "$T" > /dev/null 2>&1; then echo ok; else echo erro; rm -f r.mjs; exit 1; fi
+          rm -f r.mjs
